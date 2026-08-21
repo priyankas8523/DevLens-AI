@@ -1,0 +1,30 @@
+target/
+.tools/
+*.log
+
+# ---------------------------------------------------------------------------
+# Secrets. Nothing matched below may ever be committed.
+#
+# The GitHub App private key downloads as a .pem and is the credential that
+# mints every installation token. Once it is in git history it cannot be taken
+# back out in any way that matters — the only real fix is to regenerate the key
+# on GitHub, which breaks the running app until every copy is replaced.
+#
+# So these patterns are deliberately broad. Ignoring a file somebody wanted
+# tracked is an annoyance; committing one nobody meant to is an incident.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Somewhere obvious to keep credentials. The contents are ignored rather than the
+# directory itself: git will not re-include a file inside an excluded directory,
+# so "secrets/" plus an exception for the README would silently ignore both.
+secrets/*
+!secrets/README.md

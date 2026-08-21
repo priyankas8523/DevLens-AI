@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: devlens-ai
+  threads:
+    virtual:
+      enabled: true          # this workload is nearly all waiting on HTTP
+
+server:
+  port: ${PORT:8099}
+  # GitHub gives up on a webhook after 10 seconds; a review takes about 40.
+  # The endpoint therefore accepts, enqueues and returns 202 — it never reviews inline.
+  tomcat:
+    max-swallow-size: 4MB
+
+# Every secret comes from the environment. No committed defaults, ever.
+agent:
+  github:
+    webhook-secret: ${GITHUB_WEBHOOK_SECRET:}
+    app-id: ${GITHUB_APP_ID:1234567}
+    private-key: ${GITHUB_PRIVATE_KEY:}
+    api-base-url: ${GITHUB_API_BASE_URL:https://api.github.com}
+    # What a human types in a pull request comment to ask for a review.
+    trigger-phrase: ${GITHUB_TRIGGER_PHRASE:/devlens}
+    # Rejected before signature checking: a body this large is an attack, not a pull request.
+    max-webhook-body-bytes: ${GITHUB_MAX_WEBHOOK_BODY_BYTES:2097152}
+    # How long a delivery id is remembered, so a captured request cannot be replayed.
+    delivery-memory-minutes: ${GITHUB_DELIVERY_MEMORY_MINUTES:30}
+  anthropic:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${ANTHROPIC_MODEL:claude-opus-5}
+  chat:
+    project-number: ${GCHAT_PROJECT_NUMBER:}
+  sandbox:
+    image: ${SANDBOX_IMAGE:maven:3.9-eclipse-temurin-21}
+    timeout-seconds: ${SANDBOX_TIMEOUT_SECONDS:600}
+    memory: ${SANDBOX_MEMORY:2g}
+    cpus: ${SANDBOX_CPUS:2}
+  analysers:
+    # Which tools to run. Both read source directly, so neither needs the project to compile —
+    # and a pull request with a broken build is when a reviewer is most useful.
+    enabled: ${ANALYSERS_ENABLED:pmd,semgrep}
+    pmd-image: ${PMD_IMAGE:ghcr.io/pmd/pmd:7.26.0}
+    pmd-rulesets: ${PMD_RULESETS:category/java/errorprone.xml,category/java/security.xml,category/java/bestpractices.xml}
+    # Built locally, not pulled: stock Semgrep fetches its rules over the network at startup and
+    # the container that reads pull request code has none. See docker/semgrep-offline/Dockerfile.
+    semgrep-image: ${SEMGREP_IMAGE:devlens/semgrep-offline:1}
+    semgrep-rules-path: ${SEMGREP_RULES_PATH:/devlens-rules}
+  limits:
+    daily-spend-cap-usd: ${DAILY_SPEND_CAP_USD:10}
+    max-diff-lines: ${MAX_DIFF_LINES:4000}
+    max-inline-comments: ${MAX_INLINE_COMMENTS:6}
+    # A bounded queue is a safety feature: shed load loudly rather than run out of memory quietly.
+    review-queue-capacity: ${REVIEW_QUEUE_CAPACITY:32}
+    concurrent-reviews: ${CONCURRENT_REVIEWS:2}
+
+logging:
+  level:
+    ai.devlens.reviewagent: INFO
