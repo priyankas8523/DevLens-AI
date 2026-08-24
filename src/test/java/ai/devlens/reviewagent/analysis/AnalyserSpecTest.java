@@ -144,10 +144,28 @@ class AnalyserSpecTest {
     }
 
     @Test
+    @DisplayName("semgrep succeeds on 0 and nothing else, so docker failures are not swallowed")
     void semgrep_exit_codes() {
         assertThat(semgrep.ranSuccessfully(exit(0))).isTrue();
+
+        // 1 must NOT be accepted. The Docker CLI exits 1 when it cannot reach the daemon, and
+        // treating that as success reported a stopped Docker Desktop as "exited cleanly but
+        // wrote no report" — hiding the one line that said what was actually wrong.
+        assertThat(semgrep.ranSuccessfully(exit(1))).isFalse();
         assertThat(semgrep.ranSuccessfully(exit(2))).isFalse(); // its own error code
-        assertThat(semgrep.ranSuccessfully(exit(7))).isFalse();
+        assertThat(semgrep.ranSuccessfully(exit(7))).isFalse(); // a rule failed to load
+    }
+
+    @Test
+    void a_failure_carries_the_reason_the_tool_gave() {
+        // What a human sees in the "review unavailable" comment is this string, so it has to be
+        // the real cause rather than a summary of our own.
+        SandboxResult dockerDown = new SandboxResult(1, "",
+                "failed to connect to the docker API at npipe:////./pipe/docker_engine",
+                Duration.ofMillis(300), false);
+
+        assertThat(semgrep.ranSuccessfully(dockerDown)).isFalse();
+        assertThat(dockerDown.failureSummary()).contains("docker API");
     }
 
     @Test
