@@ -69,10 +69,15 @@ public class SemgrepAnalyser implements Analyser {
         if (result.timedOut()) {
             return false;
         }
-        // 0 is a completed scan whether or not it found anything. 1 is "findings, and you asked
-        // me to treat that as an error", which we never do — accepted anyway so that a future
-        // --error flag cannot silently discard every finding.
-        return result.exitCode() == 0 || result.exitCode() == 1;
+        // 0, and only 0. A completed scan exits 0 whether or not it found anything, because we
+        // never pass --error, which is the sole reason Semgrep would exit 1.
+        //
+        // Accepting 1 as well looked like harmless insurance and was not: the Docker CLI also
+        // exits 1 when it cannot reach the daemon, so a stopped Docker Desktop was reported as
+        // "exited cleanly but wrote no report" instead of the actual cause, which the CLI had
+        // written to stderr all along. PMD, which accepts only 0 and 4, named the real problem.
+        // A tolerant exit-code check buys nothing and costs the one message that matters.
+        return result.exitCode() == 0;
     }
 
     /**

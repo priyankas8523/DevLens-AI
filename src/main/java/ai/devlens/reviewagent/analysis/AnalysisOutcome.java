@@ -34,8 +34,6 @@ public record AnalysisOutcome(
         return new AnalysisOutcome(List.of(), List.of(), failures, took);
     }
     
-    //test comment
-
     /**
      * True when at least one analyser completed. If none did, the honest answer to the pull
      * request is "review unavailable" — never an empty list dressed up as a clean bill of health.
