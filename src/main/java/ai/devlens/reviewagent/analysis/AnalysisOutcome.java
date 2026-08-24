@@ -33,6 +33,8 @@ public record AnalysisOutcome(
     public static AnalysisOutcome nothingRan(List<Failure> failures, Duration took) {
         return new AnalysisOutcome(List.of(), List.of(), failures, took);
     }
+    
+    //test comment
 
     /**
      * True when at least one analyser completed. If none did, the honest answer to the pull
