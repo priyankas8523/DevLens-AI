@@ -28,3 +28,8 @@ target/
 # so "secrets/" plus an exception for the README would silently ignore both.
 secrets/*
 !secrets/README.md
+
+# Working notes for the coding agent, kept local by choice.
+# Already tracked, so .gitignore alone will not stop it being pushed:
+#   git rm --cached CLAUDE.md
+CLAUDE.md
